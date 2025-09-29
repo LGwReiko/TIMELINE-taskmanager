@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间线任务管理</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 登录表单 -->
+    <div id="loginForm" class="login-container">
+        <div class="login-card">
+            <h2>时间线任务管理器</h2>
+            <p id="loginPrompt">请登录以访问您的任务</p>
+            
+            <!-- 登录表单 -->
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label for="email">邮箱</label>
+                    <input type="email" id="email" placeholder="demo@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" placeholder="demo123" required>
+                </div>
+                <button type="submit" class="login-btn">登录</button>
+            </form>
+            
+            <!-- 注册表单 -->
+            <form id="registerFormElement" style="display: none;">
+                <div class="form-group">
+                    <label for="regName">姓名</label>
+                    <input type="text" id="regName" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">邮箱</label>
+                    <input type="email" id="regEmail" placeholder="请输入您的邮箱" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">密码</label>
+                    <input type="password" id="regPassword" placeholder="请输入密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">确认密码</label>
+                    <input type="password" id="regConfirmPassword" placeholder="请再次输入密码" required>
+                </div>
+                <button type="submit" class="login-btn">注册</button>
+            </form>
+            
+            <!-- 切换按钮 -->
+            <div class="auth-switch">
+                <button type="button" id="switchToRegister" class="switch-btn">还没有账号？立即注册</button>
+                <button type="button" id="switchToLogin" class="switch-btn" style="display: none;">已有账号？立即登录</button>
+            </div>
+            
+            <div class="demo-info">
+                <p><strong>演示账号：</strong></p>
+                <p>邮箱：demo@example.com</p>
+                <p>密码：demo123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用 -->
+    <div id="mainApp">
+    <!-- 顶部导航区域 -->
+    <header class="top-header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>时间线管理</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">时间线</a>
+                <a href="#" class="nav-item">任务</a>
+                <a href="#" class="nav-item">项目</a>
+                <a href="#" class="nav-item">设置</a>
+            </nav>
+            <div class="user-profile">
+                <span id="userInfo" class="user-name">用户</span>
+                <button id="logoutBtn" class="logout-btn">登出</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <!-- 时间线视图区域 -->
+        <section class="timeline-section">
+            <div class="timeline-header">
+                <h2>时间线视图</h2>
+                <div class="timeline-controls">
+                    <button class="btn btn-primary">今天</button>
+                    <button class="btn btn-outline">昨天</button>
+                    <button class="btn btn-outline">本周</button>
+                </div>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-placeholder" id="timelinePlaceholder">
+                    <div class="placeholder-icon">📅</div>
+                    <p>时间线内容将在这里显示</p>
+                    <small>选择时间范围查看您的任务时间线</small>
+                </div>
+                <div class="timeline-view" id="timelineView" style="display: none;">
+                    <div class="timeline-header">
+                        <div class="date-info">
+                            <h3 id="timelineDate">今天</h3>
+                            <span id="timelineDateRange"></span>
+                        </div>
+                        <div class="timeline-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">总时长</span>
+                                <span class="stat-value" id="totalDuration">0小时</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">完成任务</span>
+                                <span class="stat-value" id="completedTasks">0个</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="timeline-main" id="timelineMain">
+                            <!-- 时间线进度条将在这里渲染 -->
+                        </div>
+                        <div class="timeline-scale" id="timelineScale">
+                            <!-- 时间刻度将在这里渲染 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 任务栏区域 -->
+        <section class="task-section">
+            <div class="task-container">
+                <!-- 主任务栏 -->
+                <div class="main-task-bar">
+                    <div class="task-header">
+                        <h3>任务栏</h3>
+                        <button class="btn-add-task" id="addTaskBtn">+</button>
+                    </div>
+                    
+                    <!-- 任务状态统计 -->
+                    <div class="task-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">待办</span>
+                            <span class="stat-number" id="todoCount">5</span>
+                        </div>
+                        <div class="stat-separator">|</div>
+                        <div class="stat-item">
+                            <span class="stat-label">进行</span>
+                            <span class="stat-number" id="inProgressCount">3</span>
+                        </div>
+                        <div class="stat-separator">|</div>
+                        <div class="stat-item">
+                            <span class="stat-label">完成</span>
+                            <span class="stat-number" id="completedCount">0</span>
+                        </div>
+                    </div>
+
+                    <!-- 任务列表容器 -->
+                    <div class="task-list-container">
+                        <div class="task-list" id="taskList">
+                            <!-- 任务卡片将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子任务栏区域 -->
+                <div class="sub-task-bars" id="subTaskBars">
+                    <!-- 子任务栏将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 新建任务模态框 -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建任务</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="taskName">任务名称</label>
+                    <input type="text" id="taskName" placeholder="请输入任务名称">
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">优先级</label>
+                    <select id="taskPriority">
+                        <option value="high">高优先级</option>
+                        <option value="medium">中优先级</option>
+                        <option value="low">低优先级</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">截止时间（小时）</label>
+                    <input type="number" id="taskDeadline" placeholder="72" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="taskColor">颜色</label>
+                    <div class="color-picker">
+                        <input type="radio" id="color-blue" name="taskColor" value="#667eea" checked>
+                        <label for="color-blue" class="color-option blue"></label>
+                        <input type="radio" id="color-red" name="taskColor" value="#ef4444">
+                        <label for="color-red" class="color-option red"></label>
+                        <input type="radio" id="color-green" name="taskColor" value="#22c55e">
+                        <label for="color-green" class="color-option green"></label>
+                        <input type="radio" id="color-yellow" name="taskColor" value="#eab308">
+                        <label for="color-yellow" class="color-option yellow"></label>
+                        <input type="radio" id="color-purple" name="taskColor" value="#a855f7">
+                        <label for="color-purple" class="color-option purple"></label>
+                        <input type="radio" id="color-orange" name="taskColor" value="#f97316">
+                        <label for="color-orange" class="color-option orange"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskTag">标签</label>
+                    <input type="text" id="taskTag" placeholder="请输入标签（可选）" maxlength="20">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelTask">取消</button>
+                <button class="btn btn-primary" id="saveTask">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建子任务模态框 -->
+    <div class="modal" id="subTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建子任务</h3>
+                <button class="modal-close" id="closeSubTaskModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="subTaskName">子任务名称</label>
+                    <input type="text" id="subTaskName" placeholder="请输入子任务名称">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelSubTask">取消</button>
+                <button class="btn btn-primary" id="saveSubTask">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 警告模态框 -->
+    <div class="modal" id="warningModal">
+        <div class="modal-content warning-modal">
+            <div class="modal-header warning-header">
+                <h3>⚠️ 无法启动新任务</h3>
+                <button class="modal-close" id="closeWarningModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-message">
+                    <p id="warningText"></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="confirmWarning">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    
+    <script src="auth.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-db.js"></script>
+    <script src="cloud-sync.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

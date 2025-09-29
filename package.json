@@ -8,11 +8,15 @@
     "build": "echo 'No build step needed for static files'",
     "deploy": "vercel --prod"
   },
-  "keywords": ["task-management", "timeline", "productivity"],
+  "keywords": [
+    "task-management",
+    "timeline",
+    "productivity"
+  ],
   "author": "Your Name",
   "license": "MIT",
   "dependencies": {
-    "@supabase/supabase-js": "^2.38.0"
+    "@supabase/supabase-js": "^2.58.0"
   },
   "devDependencies": {
     "vercel": "^32.0.0"
