@@ -1648,6 +1648,26 @@ body::after {
     }
 }
 
+/* 注册表单样式 */
+.auth-switch {
+    text-align: center;
+    margin: 1.5rem 0;
+}
+
+.switch-btn {
+    background: none;
+    border: none;
+    color: #3b82f6;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    transition: color 0.3s ease;
+}
+
+.switch-btn:hover {
+    color: #2563eb;
+}
+
 @media (max-width: 480px) {
     .timeline-controls {
         flex-wrap: wrap;

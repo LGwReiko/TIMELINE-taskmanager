@@ -1142,4 +1142,50 @@ document.addEventListener('DOMContentLoaded', function() {
             authManager.logout();
         });
     }
+
+    // 注册表单切换
+    const switchToRegister = document.getElementById('switchToRegister');
+    const switchToLogin = document.getElementById('switchToLogin');
+    const loginForm = document.getElementById('loginFormElement');
+    const registerForm = document.getElementById('registerFormElement');
+    const loginPrompt = document.getElementById('loginPrompt');
+
+    if (switchToRegister) {
+        switchToRegister.addEventListener('click', function() {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            switchToRegister.style.display = 'none';
+            switchToLogin.style.display = 'inline';
+            loginPrompt.textContent = '创建新账号';
+        });
+    }
+
+    if (switchToLogin) {
+        switchToLogin.addEventListener('click', function() {
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+            switchToLogin.style.display = 'none';
+            switchToRegister.style.display = 'inline';
+            loginPrompt.textContent = '请登录以访问您的任务';
+        });
+    }
+
+    // 注册表单提交
+    const registerFormElement = document.getElementById('registerFormElement');
+    if (registerFormElement) {
+        registerFormElement.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            const success = await authManager.register(name, email, password, confirmPassword);
+            if (success) {
+                // 注册成功后加载用户任务
+                taskManager.loadTasks();
+            }
+        });
+    }
 });
