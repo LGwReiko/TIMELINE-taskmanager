@@ -1146,7 +1146,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // 注册表单切换
     const switchToRegister = document.getElementById('switchToRegister');
     const switchToLogin = document.getElementById('switchToLogin');
-    const loginForm = document.getElementById('loginFormElement');
     const registerForm = document.getElementById('registerFormElement');
     const loginPrompt = document.getElementById('loginPrompt');
 
