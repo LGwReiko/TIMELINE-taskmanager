@@ -307,6 +307,11 @@ class TaskManager {
     saveTasks() {
         localStorage.setItem('tasks', JSON.stringify(this.tasks));
         localStorage.setItem('taskIdCounter', this.taskIdCounter.toString());
+        
+        // 同步到云端
+        if (window.cloudSync) {
+            window.cloudSync.syncToCloud();
+        }
     }
 
     loadTasks() {
@@ -1131,6 +1136,10 @@ document.addEventListener('DOMContentLoaded', function() {
             if (success) {
                 // 登录成功后加载用户任务
                 taskManager.loadTasks();
+                // 从云端同步数据
+                if (window.cloudSync) {
+                    await window.cloudSync.syncFromCloud();
+                }
             }
         });
     }

@@ -1,4 +1,6 @@
 // Vercel Serverless Function for tasks CRUD operations
+import { kv } from '@vercel/kv';
+
 export default async function handler(req, res) {
   // 设置CORS头
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -27,15 +29,16 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Invalid token' });
   }
 
-  // 模拟数据库（实际项目中应该使用真实的数据库）
+  // 使用Vercel KV存储
   const tasksKey = `tasks_${user.userId}`;
   
-  // 从环境变量或模拟数据中获取任务
+  // 从KV数据库获取任务
   let tasks = [];
   try {
-    // 这里应该从数据库获取数据
-    tasks = JSON.parse(process.env[tasksKey] || '[]');
+    const tasksData = await kv.get(tasksKey);
+    tasks = tasksData ? JSON.parse(tasksData) : [];
   } catch (error) {
+    console.error('Error fetching tasks from KV:', error);
     tasks = [];
   }
 
@@ -52,8 +55,13 @@ export default async function handler(req, res) {
       };
       tasks.push(newTask);
       
-      // 保存到环境变量（实际项目中应该保存到数据库）
-      process.env[tasksKey] = JSON.stringify(tasks);
+      // 保存到Vercel KV数据库
+      try {
+        await kv.set(tasksKey, JSON.stringify(tasks));
+      } catch (error) {
+        console.error('Error saving tasks to KV:', error);
+        return res.status(500).json({ error: 'Failed to save task' });
+      }
       
       return res.status(201).json({ task: newTask });
 
@@ -66,14 +74,28 @@ export default async function handler(req, res) {
       }
       
       tasks[taskIndex] = { ...tasks[taskIndex], ...updateData };
-      process.env[tasksKey] = JSON.stringify(tasks);
+      
+      // 保存到Vercel KV数据库
+      try {
+        await kv.set(tasksKey, JSON.stringify(tasks));
+      } catch (error) {
+        console.error('Error updating tasks in KV:', error);
+        return res.status(500).json({ error: 'Failed to update task' });
+      }
       
       return res.status(200).json({ task: tasks[taskIndex] });
 
     case 'DELETE':
       const taskId = req.query.id;
       tasks = tasks.filter(task => task.id !== parseInt(taskId) && task.userId === user.userId);
-      process.env[tasksKey] = JSON.stringify(tasks);
+      
+      // 保存到Vercel KV数据库
+      try {
+        await kv.set(tasksKey, JSON.stringify(tasks));
+      } catch (error) {
+        console.error('Error deleting task from KV:', error);
+        return res.status(500).json({ error: 'Failed to delete task' });
+      }
       
       return res.status(200).json({ success: true });
 

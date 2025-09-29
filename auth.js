@@ -37,42 +37,32 @@ class AuthManager {
 
     async login(email, password) {
         try {
-            // 本地测试模式：直接验证账号
-            if (email === 'demo@example.com' && password === 'demo123') {
-                // 生成简单的本地token
-                const token = Buffer.from(JSON.stringify({ 
-                    userId: 'user_123', 
-                    email: email,
-                    exp: Date.now() + 24 * 60 * 60 * 1000 // 24小时过期
-                })).toString('base64');
-
-                this.token = token;
-                this.currentUser = {
-                    id: 'user_123',
-                    email: email,
-                    name: 'Demo User'
-                };
-                
-                // 保存到本地存储
-                localStorage.setItem('auth_token', this.token);
-                localStorage.setItem('current_user', JSON.stringify(this.currentUser));
-                
-                this.showMainApp();
-                return true;
-            } else {
-                // 检查注册的用户
-                const users = JSON.parse(localStorage.getItem('registered_users') || '[]');
-                const user = users.find(u => u.email === email && u.password === password);
-                
-                if (user) {
-                    this.token = 'user-token-' + Date.now();
-                    this.currentUser = {
-                        id: user.id,
-                        email: user.email,
-                        name: user.name
-                    };
+            // 使用Supabase认证
+            if (window.supabaseDB) {
+                const result = await window.supabaseDB.signIn(email, password);
+                if (result.success) {
+                    this.currentUser = result.user;
+                    this.token = result.user.access_token;
                     
                     // 保存到本地存储
+                    localStorage.setItem('auth_token', this.token);
+                    localStorage.setItem('current_user', JSON.stringify(this.currentUser));
+                    
+                    this.showMainApp();
+                    return true;
+                } else {
+                    throw new Error(result.error);
+                }
+            } else {
+                // 回退到本地认证
+                if (email === 'demo@example.com' && password === 'demo123') {
+                    this.token = 'demo-token-' + Date.now();
+                    this.currentUser = {
+                        id: 'user_123',
+                        email: email,
+                        name: 'Demo User'
+                    };
+                    
                     localStorage.setItem('auth_token', this.token);
                     localStorage.setItem('current_user', JSON.stringify(this.currentUser));
                     
@@ -121,42 +111,57 @@ class AuthManager {
                 return false;
             }
             
-            // 检查邮箱是否已存在
-            const users = JSON.parse(localStorage.getItem('registered_users') || '[]');
-            if (users.find(u => u.email === email)) {
-                alert('该邮箱已被注册');
-                return false;
+            // 使用Supabase注册
+            if (window.supabaseDB) {
+                const result = await window.supabaseDB.signUp(email, password, name);
+                if (result.success) {
+                    this.currentUser = result.user;
+                    this.token = result.user.access_token;
+                    
+                    localStorage.setItem('auth_token', this.token);
+                    localStorage.setItem('current_user', JSON.stringify(this.currentUser));
+                    
+                    this.showMainApp();
+                    alert('注册成功！');
+                    return true;
+                } else {
+                    throw new Error(result.error);
+                }
+            } else {
+                // 回退到本地注册
+                const users = JSON.parse(localStorage.getItem('registered_users') || '[]');
+                if (users.find(u => u.email === email)) {
+                    alert('该邮箱已被注册');
+                    return false;
+                }
+                
+                const newUser = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    password: password
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('registered_users', JSON.stringify(users));
+                
+                this.token = 'user-token-' + Date.now();
+                this.currentUser = {
+                    id: newUser.id,
+                    email: newUser.email,
+                    name: newUser.name
+                };
+                
+                localStorage.setItem('auth_token', this.token);
+                localStorage.setItem('current_user', JSON.stringify(this.currentUser));
+                
+                this.showMainApp();
+                alert('注册成功！');
+                return true;
             }
-            
-            // 创建新用户
-            const newUser = {
-                id: Date.now(),
-                name: name,
-                email: email,
-                password: password
-            };
-            
-            // 保存用户
-            users.push(newUser);
-            localStorage.setItem('registered_users', JSON.stringify(users));
-            
-            // 自动登录
-            this.token = 'user-token-' + Date.now();
-            this.currentUser = {
-                id: newUser.id,
-                email: newUser.email,
-                name: newUser.name
-            };
-            
-            localStorage.setItem('auth_token', this.token);
-            localStorage.setItem('current_user', JSON.stringify(this.currentUser));
-            
-            this.showMainApp();
-            alert('注册成功！');
-            return true;
         } catch (error) {
             console.error('注册失败:', error);
-            alert('注册失败，请重试');
+            alert('注册失败：' + error.message);
             return false;
         }
     }
